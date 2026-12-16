@@ -1,0 +1,43 @@
+# Behind the Cloudflare Tunnel, which does HTTPS.
+{
+	auto_https off
+	admin off
+	persist_config off
+}
+
+http://caps.jakubmaca.com {
+	root * /srv
+	encode gzip
+	# Vite's file names change with their content; index.html is asked for again each time.
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+	@pages not path /assets/*
+	header @pages Cache-Control "no-cache"
+
+	# A missing asset is a 404; any other unknown path is a page of the app.
+	handle @assets {
+		file_server
+	}
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+# The photos: reading the cap bucket and nothing else of MinIO.
+http://files.jakubmaca.com {
+	@photo {
+		method GET HEAD
+		path /beer-caps/*
+	}
+	handle @photo {
+		reverse_proxy minio:9000
+	}
+	@write not method GET HEAD
+	handle @write {
+		respond 405
+	}
+	handle {
+		respond 404
+	}
+}
