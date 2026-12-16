@@ -26,7 +26,7 @@ The API is expected at `http://localhost:8000`. Point elsewhere with `VITE_API_B
 | `npx @biomejs/biome check --write src` | Format and sort imports |
 | `npm run gen:api` | Regenerate `src/types/api.d.ts` from the running API's OpenAPI schema |
 
-CI runs lint, Biome, tests and the build on every pull request. Merging to `master` deploys.
+CI runs lint, Biome, tests and the build on every pull request. To deploy, merge to `master` and run beer-cap-matcher's `deploy/deploy.sh` on delphi (its README, "Live"). `Dockerfile` and `Caddyfile` serve the website and the photos there.
 
 ## Where things are
 
